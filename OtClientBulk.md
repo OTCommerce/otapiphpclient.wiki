@@ -13,11 +13,13 @@ $client->getBriefCatalog('otc-46');
 ````
  - 'otc-46' is optional parameter if you what to get only specified tree.
  
-## runBulkSearchItems
-Start bulk search
+## getBulkSearchDecoded
+Start and process bulk search
 ````
 $client->getBulkSearchDecoded($frameSize, $xmlParameters, $asStream);
 ````
+**$frameSize**
+ - number of items you whant to receive
 
 **$parameters**
  - framePosition (offset for search, default 0)
@@ -34,7 +36,30 @@ Otapi category Id for search
 $xmlParameters->setMinVolume(30);
 Min amount of sales
 
-Method return answer with activityId for getting result
+**$asStream**
+To prevent memory overuse do not read answer to buffer, work with stream.
+It use low memory, but need more time.
+
+Method return offers
+
+## runBulkSearchItems
+$client->runBulkSearchItems($parameters, $xmlParameters);
+
+**$parameters**
+OtParameters
+````
+	$parameters = new OtParameters();
+	$parameters->setFrameSize(5000); // Items count you need
+	$parameters->setFramePosition(0);
+````
+
+**$xmlParameters**
+````
+	$xmlParameters = new OtXmlParameters();
+	$xmlParameters->setCategoryId('otc-46'); // CategoryId for serach
+	$xmlParameters->setMinVolume(30); // Min volume sales
+````
+Retrun $activityId for getBulkSearchItemsResult
 
 ## getBulkSearchItemsResult
 ````
@@ -44,36 +69,6 @@ $activityId form runBulkSearchItems request
 
 return json string with all data
 If Result IsFinished = FALSE repeat request. Answer is not ready.
-
-## getBulkSearch
-````
-$client->getBulkSearch($parameters, $xmlParameters->getData());
-````
-This method start bulk search and wait for answer.
-May take a long time (30 or more seconds).
-
-## getBulkSearchDecoded
-````
-$client->getBulkSearchDecoded($parameters, $xmlParameters->getData());
-````
-This method is similar to getBulkSearch.
-As answer, you will get JsonMachine object.
-Then you can use it in loop to parse all items.
-
-````
-$items  = $client->getBulkSearchDecoded($parameters, $xmlParameters->getData());
-foreach ($items as $item){
-    echo $item['Id'];
-}
-````
-
-## getItemFullInfo
-````
-$client->getItemFullInfo('627419924025');
-````
-627419924025 is itemId parameter.
-
-return full item data for specified ItemId.
 
 ## runBulkItems
 Start bulk request for specified item Ids
@@ -97,13 +92,23 @@ If Result IsFinished = FALSE repeat request. Answer is not ready.
 ````
 $client->getBulkItemsAtOnce(['123','125','854']);
 ````
-This method start bulk items (runBulkItems) and wait for answer.
-May take a long time (30 or more seconds).
 
 ## getBulkItemsDecoded
 ````
-$client->getBulkItemsDecoded(['123','125','854']);
+$client->getBulkItemsDecoded($items, $asStream);
 ````
-This method is similar to getBulkItemsAtOnce.
+**$items**
+array of offer you need
+````
+['123','125','854']
+````
+**$asStream**
+To prevent memory overuse do not read answer to buffer, work with stream.
+It use low memory, but need more time.
+
+
+This method start bulk items (runBulkItems) and wait for answer.
+May take a long time (30 or more seconds).
+
 As answer, you will get JsonMachine object.
 Then you can use it in loop to parse all items.
